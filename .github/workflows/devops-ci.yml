@@ -1,0 +1,37 @@
+name: DevOps CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-and-test:
+    name: Build & Test Container
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout โค้ดลงเครื่อง Runner
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      # Step 2: ติดตั้ง Docker Buildx
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Step 3: ทดสอบ Build Docker Image
+      - name: Build Docker Image
+        run: |
+          docker build -t my-devops-app-005:latest .
+
+      # Step 4: ทดสอบรัน Container และตรวจสอบการตอบสนอง (Health Check)
+      - name: Run and Test Container Response
+        run: |
+          docker run -d -p 8080:80 --name test-app my-devops-app-005:latest
+          sleep 3
+          curl -f http://localhost:8080 || exit 1
+
+      # Step 5: พิมพ์ข้อความยืนยันสถานะความสำเร็จ
+      - name: Pipeline Completed
+        run: echo "CI/CD Pipeline Execution Successful!"
